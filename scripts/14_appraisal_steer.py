@@ -25,6 +25,7 @@ ap.add_argument("--centres", default="7,10,13,16,19")
 ap.add_argument("--betas", default="0.1,0.25,0.5")
 ap.add_argument("--appraisals", default="pleasantness,other_responsblt,self_responsblt,self_control,predict_event")
 ap.add_argument("--n_random", type=int, default=20)
+ap.add_argument("--out_name", help="run file name (default --name); lets a new sweep reuse artifacts/<name> (cached activations, directions)")
 ap.add_argument("--max_items", type=int, help="debug: cap probe and eval items")
 args = ap.parse_args()
 cfg = config(args)
@@ -75,7 +76,7 @@ best = {a: int(r[:, j].argmax()) for j, a in enumerate(APPRAISALS)}
 print("CV r (best layer):", {a: round(float(r[best[a], j]), 2) for j, a in enumerate(APPRAISALS)})
 
 # Step 3: steering on held-out items
-out = Path(cfg.run_dir) / f"{args.name}.jsonl"
+out = Path(cfg.run_dir) / f"{args.out_name or args.name}.jsonl"
 combos = [(("pleasantness", 1), ("other_responsblt", 1)), (("pleasantness", 1), ("other_responsblt", -1)),
           (("pleasantness", -1), ("other_responsblt", 1)), (("pleasantness", -1), ("other_responsblt", -1))]
 run_steering(st, list(ev["text"]), [int(x) for x in ev["text_id"]], dirs, norms,
