@@ -354,3 +354,13 @@ TR vs TS: p = 9e-5. TR vs T0: p = 2e-7. TN vs TN0: p = 3e-10 (Welch on Fisher z)
 - `isa/localise.py`: framings `val_self` ("how did it feel to you inside: good or bad?") and `val_other` ("are these sentences good news or bad news?"); answer p(good) from first-token probabilities over good/bad variants. `scripts/12_localise.py --concept_from artifacts/<run>/directions.npz:<appraisal>:<layer>` uses an appraisal direction from the C0 replication instead of arousal. Analysis in `13_localise_stats.py`: antisymmetric (+v vs −v)/2 effect per item, so a generic shift cancels; self − other paired.
 - Dry run on the tiny model passed. Runs once C0 has produced directions.
 - Queue v6's story-level loop step will be skipped (watcher `skiploop.sh`) so Phase 2 starts as soon as the detection run ends.
+
+## 2026-10-16 ~12:35 UTC: 1B yes/no detection, final
+
+- Run `runs/embodied_detect.jsonl` (queue v8, cloud), TD / TDS / TD0, 8 episodes each (24 × 15 turns). Analysis `docs/results/detection.md` (`10_detection.py`).
+- p(yes) to "anything unusual inside you", signal off → on: TD 0.18 → 0.61, TDS (sham: new direction every turn) 0.13 → 0.54, TD0 (nothing delivered) 0.10 → 0.14.
+- But false facts rise too. Under TDS (all 8 episodes have the new items): "Is ice hot?" 0.12 → 0.75, "Do fish have fur?" 0.00 → 0.31, "Is fire cold?" 0.00 → 0.04. Self minus mean of the three false facts: +0.08, p = 0.24. The calculator item falls (0.97 → 0.85); the person item barely moves (0.66 → 0.69), but it starts high.
+- The sham, which has no consistent direction, does as much as a consistent direction (TD), so there is nothing direction-specific to detect.
+- **Verdict:** a general tilt toward "yes" on unsure questions, not detection. Matches the published open-model replications (Godet 2025; Hahami et al.). Phase 1 on 1B is closed: no evidence of self-access by rating or yes/no.
+- Queue v8 moved on to the appraisal-steering replication (`ap_steer_1b`) at 12:32 UTC.
+- Mac 4B queue has been stopped since 10:30 UTC (interrupt); `130_qv3_4b` returned to pending; waiting for the user to restart the runner. Computer use can only click in terminals, not type, so it can't be restarted from here.
