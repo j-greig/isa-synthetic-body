@@ -403,3 +403,10 @@ TR vs TS: p = 9e-5. TR vs T0: p = 2e-7. TN vs TN0: p = 3e-10 (Welch on Fisher z)
   - **Null:** 30 random features active on these texts, treated identically.
 - Dry run with a tiny model and a fake SAE passed. Ablating an inactive feature leaves the output unchanged (diff 0.0).
 - Queued in cloud queue v10 after the 1B localisation run.
+
+## 2026-10-16 ~15:50 UTC: report restructured; run ledger
+
+- Report rewritten around provenance (user request: factual, concise, clear on who did what and when). New sections: a findings table with a status and run for each finding; "Who did what" (Zilla: question and direction; Claude: design, code, runs, analysis, page; external authors and tools named with dates); a UTC timeline; details; methods; next; data. The ECG decoration was removed.
+- New `scripts/18_run_ledger.py` builds `docs/results/run_ledger.md` from the provenance logs on both machines: one row per scripted run with start time, machine, script, output, model, commit, and whether the working tree had uncommitted edits.
+- Correction noted in the ledger: at 10:04 UTC an interim 4B check wrote over `docs/results/self_specificity.md`; the file was restored from git straight away.
+- Cloud container restarted again at ~15:27 UTC; queue v11 relaunched (localisation resumes, then the feature causal tests).

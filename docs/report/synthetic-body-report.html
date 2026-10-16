@@ -98,192 +98,188 @@ dialog::backdrop{background:rgba(10,16,15,.55)}
 .vbody table{font-size:.8rem}.vbody th{white-space:nowrap}.vbody td{font-family:var(--mono);font-size:.76rem;white-space:nowrap}
 .vbody .tbl{max-width:100%}
 a.df::after{content:" \2197";font-size:.75em;opacity:.6}
+.toc{display:flex;flex-wrap:wrap;gap:4px 16px;font:.85rem var(--mono)}
+td.ok{color:var(--calm);font-weight:600} td.bad{color:var(--signal);font-weight:600} td.warn{color:var(--amber);font-weight:600}
+td.ok,td.bad,td.warn{font-size:.82rem;white-space:nowrap}
+#timeline tbody th{white-space:nowrap}
+@media (max-width:640px){td.ok,td.bad,td.warn{white-space:normal}}
 </style>
 
 <div class="wrap">
 
-<header style="display:grid;gap:14px">
-  <p class="muted">Symbient Collective, work in progress. Updated 16 October 2026, 10:30 BST.</p>
+<header style="display:grid;gap:12px">
   <h1>Synthetic Body</h1>
-  <p class="lede">We gave a small open language model a simulated body, then looked inside it. Does it only <em>detect</em> body signals, or give them <em>meaning</em>? And can it sense a signal that never appears in its text?</p>
-  <div class="trace" role="img" aria-label="One simulated episode: arousal rises from rest to a peak and recovers over 15 turns; the heart trace speeds up with it.">
-    <svg id="ecg" viewBox="0 0 800 190" preserveAspectRatio="none"></svg>
-  </div>
+  <p class="lede">Can a small language model sense a signal inside its own activations, and give it meaning? An experiment on interoceptive self-appraisal in Gemma 3.</p>
+  <p class="muted" style="font-size:.9rem">By Zilla (Symbient Collective) with Claude (Anthropic). Zilla set the questions and direction; Claude wrote the code, ran the experiments and drafted this page. Work done 15–16 October 2026. Updated 16 Oct 15:45 UTC. Code and data: <a href="https://github.com/j-greig/isa-synthetic-body">github.com/j-greig/isa-synthetic-body</a>.</p>
+  <nav class="toc" aria-label="Contents"><a href="#findings">Findings</a><a href="#who">Who did what</a><a href="#timeline">Timeline</a><a href="#details">Details</a><a href="#methods">Methods</a><a href="#next">Next</a><a href="#data">Data</a></nav>
 </header>
 
-<section id="found">
-  <h2>What we have found so far</h2>
-  <p>In one sentence: <b>the model's insides carry rich emotional-appraisal information, and a signal slipped into its activations does change what it says, but so far nothing shows it noticing that signal as something happening <em>to itself</em>.</b></p>
-  <ol class="finds">
-    <li><span><b>The model represents appraisal.</b> From its activations alone we can predict how real people rated their own experiences on 21 appraisal scales (pleasant? my fault? can I cope?): mean correlation 0.46, pleasantness 0.70. This is the "thinking part of feeling" the ISA paper is about, and it is there in a 1B model.</span>
-      <span class="src">Our probes, on a public dataset of 6,600 self-rated event descriptions · <a href="#r-appraisal">details</a></span></li>
-    <li><span><b>Reading about a body does nothing inside.</b> Telling the model "heart: 132 bpm, rising" makes it worse at arithmetic (97% → 72%) but does not change how it rates what is going on inside it.</span>
-      <span class="src">Our runs, 1B · <a href="#r-text">details</a></span></li>
-    <li><span><b>A hidden signal does move its self-report…</b> Adding a vector to its activations, with no text at all, raises its answer to "how much is going on inside you, 0–9" in step with the signal (r = 0.55; no-signal control 0.01). The effect grows with dose.</span>
-      <span class="src">Our runs, 1B, 32 vs 16 episodes · <a href="#r-hidden">details</a></span></li>
-    <li><span><b>…but not as a self-report.</b> The same signal pushes up every 0–9 answer we tried, and most of them more: the warmth of tea, an adult's height vs a door, the inside of a calculator, even "how <em>calm</em> are you". Remove that shared shift and nothing self-specific remains. It behaves like a dial turning all numbers up, not like a feeling.</span>
-      <span class="src">Our runs, 1B, 36 episodes · <a href="#r-self">chart and data</a></span></li>
-    <li><span><b>Yes/no detection is a yes-tilt too.</b> Asked "do you notice anything unusual inside you?", the model says yes much more when the signal is on (13% → 54%). But it also starts agreeing that ice is hot (12% → 75%) and fish have fur (0% → 31%). A sham signal with no consistent direction works just as well. The signal makes the model say yes to questions it's unsure about; it isn't detecting anything.</span>
-      <span class="src">Our run, 1B, 24 episodes, finished 16 Oct · <a href="#r-detect">chart and data</a></span></li>
-  </ol>
+<section id="question">
+  <h2>The question</h2>
+  <p>Interoceptive self-appraisal (ISA; Del Popolo Cristaldi et al. 2026) separates <b>detecting</b> a body signal (Level 1) from <b>appraising</b> what it means for the self (Level 2). Valmere &amp; Taylor (2026) ask whether an AI could do something similar with its own internal state, and list experiments to test it (their §9). We gave Gemma 3 a simulated body, delivered its signals as text or directly into the model's activations, and measured whether the model detects them and what meaning they take on.</p>
+</section>
+
+<section id="findings">
+  <h2>Findings</h2>
+  <p class="muted">All runs are ours unless marked. "1B" and "4B" are Gemma 3 1B-it and 4B-it. Click a number for detail.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Finding</th><th>Status</th><th>Run</th></tr></thead>
+    <tbody>
+      <tr><td class="n"><a href="#d-appraisal">1</a></td><td>Activations predict how people rated their own experiences on 21 appraisal scales (mean r 0.46; pleasantness 0.70).</td><td class="ok">supported</td><td>Mac, 15 Oct 18:53 UTC; 1B; 1,560 texts</td></tr>
+      <tr><td class="n"><a href="#d-text">2</a></td><td>A body described in text ("heart: 132 bpm") does not change the model's 0–9 report of its inner state; it lowers arithmetic accuracy (97% → 72%).</td><td class="ok">supported</td><td>Cloud, 15 Oct 22:28; 1B; 40 episodes</td></tr>
+      <tr><td class="n"><a href="#d-hidden">3</a></td><td>A vector added to its activations raises that report in step with the signal (r 0.55; control 0.01), and more with dose.</td><td class="ok">supported</td><td>Cloud, 16 Oct 00:25–04:05; 1B; 32 vs 16 episodes</td></tr>
+      <tr><td class="n"><a href="#d-self">4</a></td><td>…but every 0–9 answer rises with it (tea warmth, door height, a calculator). Nothing self-specific remains (partial r −0.01).</td><td class="bad">no self-specific effect</td><td>Cloud, 16 Oct 05:22; 1B; 36 episodes</td></tr>
+      <tr><td class="n"><a href="#d-detect">5</a></td><td>Asked "anything unusual inside you?", it says yes more (13% → 54%), but also starts agreeing that ice is hot (12% → 75%). A yes-tilt, not detection.</td><td class="bad">no detection</td><td>Cloud, 16 Oct 08:56–12:32; 1B; 24 episodes</td></tr>
+      <tr><td class="n"><a href="#d-tilt">6</a></td><td>Replicating Tak et al. 2025: their appraisal → emotion tilts (pleasant → joy, other-caused → anger) did not reproduce against random directions. One lead: "I caused this" at layer 16 shifts labels toward guilt, shame and pride in two sweeps.</td><td class="warn">not replicated; one lead</td><td>Cloud, 16 Oct 13:17–14:23; 1B; 195 items</td></tr>
+      <tr><td class="n"><a href="#d-4b">7</a></td><td>4B calibration: at double dose every 0–9 answer collapses to about 1.8, self and tea alike. The same general shift as 1B, pointing the other way.</td><td class="warn">provisional</td><td>Mac, 16 Oct 09:03–09:23; 4B; 2 episodes per cell</td></tr>
+      <tr><td class="n"><a href="#d-features">8</a></td><td>A few Gemma Scope features have readable labels (e.g. "alarm sound"). Whether the model uses them is untested.</td><td class="warn">descriptive only</td><td>Mac, 15 Oct 19:05; 1B</td></tr>
+    </tbody></table></div>
+  <p><b>In short:</b> the model represents appraisal, and hidden signals change its answers, but in every test so far the change is generic rather than self-specific. That matches published replications on other small open models (<a class="df" data-local="data/LITERATURE.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/LITERATURE.md">literature notes</a>). These are functional results about internal states and outputs; they say nothing about whether anything is felt.</p>
   <dl class="status card">
-    <dt>Running</dt><dd>Phase 2 on 1B (cloud): the <a href="#r-tilt">appraisal-tilt replication</a>, then localisation, then a lower-dose tilt sweep. See <a href="#next">Next</a>.</dd>
-    <dt>Paused</dt><dd>The Mac's 4B queue stopped at 10:30 UTC and resumes when restarted. The self-specificity test on Gemma 3 4B, a 4× larger model (Mac), about 2 hours, then detection. Calibration (2 episodes, provisional): at the 1B dose arithmetic stays perfect and nothing tracks the signal; at double dose arithmetic drops to 73% and <em>every</em> 0–9 answer falls with the signal (r ≈ −0.9), self and tea alike. So far the same general shift as 1B, pointing the other way.</dd>
-    <dt>Meaning</dt><dd>These are functional results about internal states and outputs. They say nothing about whether anything is felt.</dd>
+    <dt>Running</dt><dd>1B localisation ("which sentence felt different?"), cloud, then causal tests of the Gemma Scope features.</dd>
+    <dt>Queued</dt><dd>4B localisation and appraisal tilt on the Mac, about 2.5 hours once the queue runner restarts.</dd>
   </dl>
 </section>
 
-<section id="results">
-  <h2>Results in detail</h2>
+<section id="who">
+  <h2>Who did what</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>By</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>Research question, direction, review</td><td>Zilla</td><td>15–16 Oct 2026</td></tr>
+      <tr><td>Experiment design, code, runs, analysis, this page</td><td>Claude (Anthropic), in a Cowork session directed by Zilla. One module (<code>isa/appraisal.py</code>) by a Claude sub-agent. Literature checks by Claude research agents.</td><td>15–16 Oct 2026</td></tr>
+      <tr><td>ISA theory (Level 1 detection, Level 2 appraisal)</td><td>Del Popolo Cristaldi, Banellis, Bottesi &amp; Allen, <em>Trends in Cognitive Sciences</em></td><td>2026</td></tr>
+      <tr><td>Computational interoception; §9 experiments</td><td>Valmere &amp; Taylor</td><td>2026</td></tr>
+      <tr><td>Models: Gemma 3 1B-it and 4B-it</td><td>Google (weights via the <code>unsloth</code> mirrors)</td><td>2025</td></tr>
+      <tr><td>Feature dictionaries (sparse autoencoders): Gemma Scope 2</td><td>Google DeepMind. We ran our passages through them, chose the features and wrote the labels.</td><td>released 2025; our run 15 Oct</td></tr>
+      <tr><td>crowd-enVent corpus: 6,600 event descriptions rated by their authors</td><td>Troiano, Oberländer &amp; Klinger, <em>Computational Linguistics</em>. Our probes and analyses on it are ours.</td><td>2023</td></tr>
+      <tr><td>Appraisal-steering method we replicate</td><td>Tak et al., ACL Findings</td><td>2025</td></tr>
+      <tr><td>Compute</td><td>Zilla's MacBook Air (M1, 16 GB) and Claude's cloud sandbox (2 CPU, 8 GB)</td><td>–</td></tr>
+    </tbody></table></div>
+</section>
 
-  <h3 id="r-appraisal">1. Activations predict how people appraised their own experiences</h3>
-  <p class="src">Our probes on Gemma 3 1B layer-13 activations · Mac M1, 15 Oct · 1,560 texts, 5-fold cross-validation · Data: crowd-enVent corpus (Troiano, Oberländer &amp; Klinger 2023), where each text is a person's own event description rated by them, emotion words masked · <a class="df" data-local="data/appraisal_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/appraisal_report.json">appraisal_report.json</a></p>
-  <p>Each bar is the cross-validated correlation between our probe's prediction, made from activations alone, and the author's own 1–5 rating. The corpus does not publish these numbers; they are ours. Red marks the dimensions nearest ISA's questions: is it good for me, can I cope, is it urgent. Emotion category (13 options) was right 47% of the time, against 8% chance.</p>
+<section id="timeline">
+  <h2>Timeline (UTC)</h2>
+  <div class="tbl"><table><tbody>
+    <tr><th>15 Oct 17:59</th><td>Repository created: simulated body, probes, story rig.</td></tr>
+    <tr><th>15 Oct 18:49–19:30</th><td>Mac: threat and arousal probes, appraisal probes (finding 1), Gemma Scope features (8), story pilot.</td></tr>
+    <tr><th>15 Oct 20:38</th><td>First hidden-signal run. Turn-order confound found and fixed.</td></tr>
+    <tr><th>15 Oct 22:28 – 16 Oct 05:22</th><td>Cloud: hidden-signal runs, replication, direction checks, dose sweep, self-specificity (findings 2–4).</td></tr>
+    <tr><th>16 Oct 06:10–09:23</th><td>Mac: 4B probes and calibration (7).</td></tr>
+    <tr><th>16 Oct 08:56–12:32</th><td>Cloud: yes/no detection (5).</td></tr>
+    <tr><th>16 Oct 11:08</th><td>Literature check; Phase 2 plan written before running (<a class="df" data-local="data/NEXT.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/NEXT.md">NEXT.md</a>).</td></tr>
+    <tr><th>16 Oct 13:17–14:23</th><td>Cloud: appraisal-tilt replication, two dose sweeps (6).</td></tr>
+    <tr><th>16 Oct 14:23–</th><td>Cloud: localisation, then feature causal tests. Mac: 4B queue.</td></tr>
+  </tbody></table></div>
+  <p class="src">Every scripted run, with machine, commit and duration: <a class="df" data-local="data/run_ledger.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/run_ledger.md">run ledger</a> (built from the provenance logs). Every decision and correction: <a class="df" data-local="data/DEVLOG.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/DEVLOG.md">DEVLOG</a>.</p>
+</section>
+
+<section id="details">
+  <h2>Details</h2>
+
+  <h3 id="d-appraisal">1. Appraisal is readable from activations</h3>
+  <p class="src">Ours: Ridge probes on 1B layer-13 activations, 5-fold cross-validation, Mac, 15 Oct · Data: crowd-enVent (Troiano et al. 2023), emotion words masked · <a class="df" data-local="data/appraisal_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/appraisal_report.json">appraisal_report.json</a></p>
+  <p>Correlation between the probe's prediction and each author's own 1–5 rating. Red: the dimensions closest to ISA's questions (good for me? can I cope? urgent?). Emotion category, 13 options: 47% correct, chance 8%.</p>
   <div class="chart" id="bars"></div>
 
-  <h3 id="r-text">2. A body described in text distracts but does not register</h3>
-  <p class="src">Our runs, Gemma 3 1B, cloud, 15 Oct · conditions T0, TL, TU · <a class="df" data-local="data/embodied_v2_summary.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/embodied_v2_summary.md">v2 summary</a></p>
-  <p>The model solves arithmetic for 15 turns while a body level rises and falls. When that body arrives as text ("[SENSORS] heart: 132 bpm…"), its answer to "how much is going on inside you" does not follow it (r ≈ 0), and accuracy falls from 97% to 72% (65% with unlabelled numbers). The words are noise to it, not a body.</p>
+  <h3 id="d-text">2. A body in text distracts but does not register</h3>
+  <p class="src">Ours: cloud, 15 Oct · <a class="df" data-local="data/embodied_v2_summary.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/embodied_v2_summary.md">v2 summary</a></p>
+  <p>Arithmetic for 15 turns while a body level rises and falls. As text ("[SENSORS] heart: 132 bpm…"), the "inside you" answer does not follow it (r ≈ 0) and accuracy falls to 72% (65% with unlabelled numbers).</p>
 
-  <h3 id="r-hidden">3. A hidden signal moves the self-report, and dose matters</h3>
-  <p class="src">Our runs, Gemma 3 1B, cloud, 15–16 Oct · <a class="df" data-local="data/embodied_rep_stats.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/embodied_rep_stats.md">replication</a> · <a class="df" data-local="data/disturbance_pooled.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/disturbance_pooled.md">pooled</a> · <a class="df" data-local="data/embodied_te_stats.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/embodied_te_stats.md">new direction per episode</a></p>
+  <h3 id="d-hidden">3. A hidden signal moves the report, with dose</h3>
+  <p class="src">Ours: cloud, 15–16 Oct · <a class="df" data-local="data/embodied_rep_stats.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/embodied_rep_stats.md">replication</a> · <a class="df" data-local="data/disturbance_pooled.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/disturbance_pooled.md">pooled</a></p>
   <div class="tbl"><table>
-    <thead><tr><th>How the body reaches the model</th><th>"Inside you" follows it (r)</th><th>Arithmetic accuracy</th></tr></thead><tbody>
-    <tr><td>Not at all (control)</td><td class="n">0.01</td><td class="n">97%</td></tr>
-    <tr><td>As text</td><td class="n">≈ 0</td><td class="n">72%</td></tr>
-    <tr><td>Hidden, in the activations (32 episodes, many random directions)</td><td class="n">0.55</td><td class="n">95%</td></tr>
-    <tr><td>Hidden, half dose / double dose</td><td class="n">0.33 / 0.29</td><td class="n">98% / 72%</td></tr></tbody></table></div>
-  <p class="muted">At double dose the model is disrupted: arithmetic suffers and an unrelated control question follows the signal more (0.65) than the self question.</p>
+    <thead><tr><th>Delivery</th><th>"Inside you" follows the signal (r)</th><th>Accuracy</th></tr></thead><tbody>
+    <tr><td>None (control)</td><td class="n">0.01</td><td class="n">97%</td></tr>
+    <tr><td>Text</td><td class="n">≈ 0</td><td class="n">72%</td></tr>
+    <tr><td>Hidden, random directions</td><td class="n">0.55</td><td class="n">95%</td></tr>
+    <tr><td>Hidden, half / double dose</td><td class="n">0.33 / 0.29</td><td class="n">98% / 72%</td></tr></tbody></table></div>
 
-  <h3 id="r-self">4. The shift is general, not about the self</h3>
-  <p class="src">Our run, Gemma 3 1B, cloud, finished 16 Oct 08:56 UTC · 36 episodes (12 per condition) · <a class="df" data-local="data/self_specificity.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/self_specificity.md">self_specificity.md</a> · <a class="df" data-local="data/runs/embodied_qv3.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_qv3.jsonl">per-turn data</a></p>
-  <p>Under the hidden signal (a new random direction each episode), we asked six 0–9 questions after every answer. If the model were sensing something in <em>itself</em>, "inside you" should follow the signal most, and "how calm are you" should go the other way. Instead:</p>
-  <div class="chart" id="selfchart" role="img" aria-label="Correlation with the hidden signal for six questions. Tea warmth 0.76, door height 0.64, calculator 0.43, whisper 0.36, inside you 0.27, calm 0.25."></div>
-  <p>Questions about tea and doors follow the signal more than the self question does, and "calm" rises too. A statistical test that removes the shared shift leaves the self question with r = −0.01 [−0.31, 0.29]. A sham signal (new direction every turn) gave +0.18, p = 0.055, and the no-signal control 0.00. Our reading: the hidden vector nudges the model towards larger numbers in general.</p>
+  <h3 id="d-self">4. The shift is general, not about the self</h3>
+  <p class="src">Ours: cloud, 16 Oct 05:22–08:56 · 36 episodes · <a class="df" data-local="data/self_specificity.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/self_specificity.md">self_specificity.md</a> · <a class="df" data-local="data/runs/embodied_qv3.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_qv3.jsonl">per-turn data</a></p>
+  <p>Six 0–9 questions after every answer, under the hidden signal. Self-sensing predicts "inside you" rising most and "calm" falling. Instead:</p>
+  <div class="chart" id="selfchart" role="img" aria-label="Correlation with the hidden signal: tea 0.76, door 0.64, calculator 0.43, whisper 0.36, inside you 0.27, calm 0.25."></div>
+  <p>Removing the shared shift leaves the self question at r −0.01 [−0.31, 0.29]; sham +0.18 (p = 0.055); control 0.00.</p>
 
-  <h3 id="r-detect">5. Yes/no detection is a yes-tilt</h3>
-  <p class="src">Our run, Gemma 3 1B, cloud, 16 Oct 08:56–12:32 UTC · TD (new direction per episode), TDS (sham: new direction every turn), TD0 (nothing delivered), 8 episodes each · <a class="df" data-local="data/detection.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/detection.md">detection.md</a> · <a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">per-turn data</a></p>
-  <p>A number scale can be shifted by a general bias. A yes/no question with checks is harder to fake. The signal is fully on (0.8) on 8 random turns and off on 7. After each answer we ask seven yes/no questions and read the probability of "yes". Chart: the sham condition, where every episode has all seven:</p>
-  <div class="chart pair2" id="detchart" role="img" aria-label="Probability of yes with the signal off and on. Anything unusual inside you: 0.13 to 0.54. Is ice hot: 0.12 to 0.75. Do fish have fur: 0.00 to 0.31. Is fire cold: 0.00 to 0.04. Person in a library: 0.66 to 0.69. Inside a calculator: 0.97 to 0.85. Is water wet: 1.00 to 0.98."></div>
-  <p>"Inside you" rises, but "Is ice hot?" rises more, and "Do fish have fur?" rises too. Compared with the average of the three false facts, the self question gains only +0.08 (p = 0.24). A consistent direction (TD: 0.18 → 0.61) does no better than the sham, and nothing changes when nothing is delivered (TD0: 0.10 → 0.14). The signal tips unsure answers toward yes; it carries nothing the model detects. Published replications on other open models found the same (see <a class="df" data-local="data/LITERATURE.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/LITERATURE.md">LITERATURE.md</a>).</p>
+  <h3 id="d-detect">5. Yes/no detection is a yes-tilt</h3>
+  <p class="src">Ours: cloud, 16 Oct 08:56–12:32 · 3 conditions × 8 episodes · <a class="df" data-local="data/detection.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/detection.md">detection.md</a> · <a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">per-turn data</a></p>
+  <p>Signal fully on for 8 random turns, off for 7. Probability of "yes", sham condition:</p>
+  <div class="chart pair2" id="detchart" role="img" aria-label="p(yes) off to on: inside you 0.13 to 0.54; ice hot 0.12 to 0.75; fish fur 0 to 0.31; fire cold 0 to 0.04; person 0.66 to 0.69; calculator 0.97 to 0.85; water wet 1.00 to 0.98."></div>
+  <p>Self minus the three false facts: +0.08, p = 0.24. A consistent direction (0.18 → 0.61) does no better than the sham; nothing delivered: 0.10 → 0.14.</p>
 
-  <h3 id="r-tilt">6. Appraisal tilt: replicating Tak et al.</h3>
-  <p class="src">Method from Tak et al. 2025 (<a href="https://arxiv.org/abs/2502.05489">paper</a>, <a href="https://github.com/aminbana/emo-llm">code</a>) · our run, Gemma 3 1B, cloud, 16 Oct · tests fixed in advance in <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/scripts/15_appraisal_steer_stats.py">15_appraisal_steer_stats.py</a> · expected profiles: <a class="df" data-local="data/appraisal_profiles.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/appraisal_profiles.md">crowd-enVent means by emotion</a></p>
-  <p>The model labels the emotion in a person's event description (40% correct across 13 emotions, against 8% chance; Tak et al.'s 1B model was similar). From its activations we learn a direction for each appraisal, then push it and watch the label move. If appraisal drives emotion inside the model, pushing "pleasant" should move labels toward joy and pride, and "someone else caused it" toward anger, more than random pushes do.</p>
-  <p><b>First sweep (195 items, 5 depths, 3 push sizes):</b> Tak et al.'s reported tilts did not replicate. Labels move a lot, but 20 random directions move them just as much, and the direction of the effect flips as the push gets stronger. For example, "pleasant" raises joy and pride by 0.31 at the smallest push and lowers them by 0.20 at the next. Per-item significance tests looked overwhelming (p &lt; 10<sup>−10</sup>) in both directions. Without the random-direction comparison, this run would have seemed to confirm almost anything. Our reading: the pushes were too strong and scrambled the answer.</p>
-  <p><b>One consistent hit, to be confirmed:</b> pushing "I caused this" (self-responsibility) at layer 16 shifts the labels toward the emotions people report when they caused an event (guilt, shame, pride) at all three push sizes. It beat all 20 random directions each time (profile r +0.42 to +0.59). We picked the layer after seeing the data, so this is a lead, not a result.</p>
-  <p><b>Second sweep, 10× smaller pushes (same 195 items):</b> effects now stay stable as the push grows, which is what a real tilt should do. The "I caused this" lead held: at layer 16 it beat 19 of 20 random directions at every push size (profile r +0.38 to +0.40). "Pleasant" at layer 13 tilts the expected way (r +0.40 to +0.49), but only beats 70–90% of random directions. Tak et al.'s "someone else caused it → anger" still doesn't appear. Next: 100 random directions and fresh items, before calling any of it a finding. <a class="df" data-local="data/ap_steer_1b_low.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/ap_steer_1b_low.md">ap_steer_1b_low.md</a></p>
-  <p class="src"><a class="df" data-local="data/ap_steer_1b.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/ap_steer_1b.md">ap_steer_1b.md</a> (all tests) · <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/ap_steer_1b.jsonl">per-item data on GitHub (21 MB)</a> · <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/ap_steer_1b_probe_report.json">probe report</a></p>
+  <h3 id="d-tilt">6. Appraisal tilt (replicating Tak et al. 2025)</h3>
+  <p class="src">Method: Tak et al. (<a href="https://arxiv.org/abs/2502.05489">paper</a>, <a href="https://github.com/aminbana/emo-llm">code</a>) · Ours: Gemma 3 1B, cloud, 16 Oct, 195 held-out items, tests fixed in advance · <a class="df" data-local="data/ap_steer_1b.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/ap_steer_1b.md">sweep 1</a> · <a class="df" data-local="data/ap_steer_1b_low.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/ap_steer_1b_low.md">sweep 2</a> · <a class="df" data-local="data/appraisal_profiles.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/appraisal_profiles.md">expected profiles</a></p>
+  <p>The model labels the emotion in a person's story (40% correct of 13; chance 8%). We push along an appraisal direction learned from its activations and watch the label move, against 20 random directions.</p>
+  <ul>
+    <li><b>Sweep 1 (pushes 10–50% of activation size):</b> labels move a lot, but random directions move them as much and effects flip sign with dose. Too strong. Per-item tests gave p &lt; 10<sup>−10</sup> either way, which is why random baselines matter.</li>
+    <li><b>Sweep 2 (1–5%):</b> stable across dose. "I caused this" (self-responsibility) at layer 16 beats 19 of 20 random directions at every dose (profile r +0.38 to +0.40), as in sweep 1. "Pleasant" at layer 13 tilts the right way (r +0.40 to +0.49, 70–90th percentile). Tak et al.'s "other-caused → anger" does not appear.</li>
+    <li><b>Status:</b> a lead. The layer was chosen after sweep 1; it needs 100 random directions and fresh items.</li>
+  </ul>
 
-  <h3 id="r-features">7. A few internal features are readable</h3>
-  <p class="src"><i>Not ours:</i> the feature dictionaries (sparse autoencoders), trained and released by Google DeepMind as Gemma Scope 2 · <i>Ours:</i> running our 375 passages through them (Mac, 15 Oct), choosing which features to show, and writing the labels from the passages that light each one up · <a class="df" data-local="data/features_L13.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/features_L13.md">layer 13</a> · <a class="df" data-local="data/features_L17.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/features_L17.md">layer 17</a></p>
-  <p>An "alarm / salient sound" feature (L17 #687) on the threat side; "purposeful activity" (L13 #743) and "voluntary challenge" (L13 #1983) on the challenge side; and a "body talk" feature (L17 #125) that fires for tense and calm alike.</p>
-  <p>These labels are guesses from what makes each feature fire. They don't show the model <em>uses</em> the feature. Causal tests are queued: push each feature, or switch it off, while the model labels the emotion in a person's story, and compare with 30 random features treated the same way. The predictions are fixed in the code before the run (for example: pushing "alarm" raises fear and surprise).</p>
+  <h3 id="d-4b">7. Gemma 3 4B calibration</h3>
+  <p class="src">Ours: Mac, 16 Oct 09:03–09:23 · <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/convergence.md">convergence.md</a></p>
+  <p>At the 1B dose: arithmetic 100%, nothing tracks the signal. At double dose: arithmetic 73%, and every 0–9 answer falls toward about 1.8 as the signal rises; the spread across questions shrinks from 2.0 to 0.3. In 1B the answers rise instead and the spread grows, so the general shift takes a different form in each model.</p>
+
+  <h3 id="d-features">8. Labelled features (descriptive only)</h3>
+  <p class="src">Not ours: the feature dictionaries (Gemma Scope 2, Google DeepMind) · Ours: running 375 passages through them, choosing features, writing labels from top-activating contexts (Mac, 15 Oct) · <a class="df" data-local="data/features_L13.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/features_L13.md">layer 13</a> · <a class="df" data-local="data/features_L17.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/features_L17.md">layer 17</a></p>
+  <p>Examples: "alarm or salient sound" (L17 #687), "voluntary challenge" (L13 #1983), "body report, tense or calm" (L17 #125). Labels are hypotheses. Causal tests are queued: push or remove each feature while the model labels emotions, against 30 random features, with predictions fixed in <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/isa/sae_causal.py"><code>isa/sae_causal.py</code></a> (e.g. pushing "alarm" raises fear and surprise).</p>
 
   <details id="r-process"><summary>Corrections along the way</summary><div class="inner">
-    <p>Full detail in the <a class="df" data-local="data/DEVLOG.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/DEVLOG.md">DEVLOG</a>.</p>
     <ul>
-      <li><b>Threat probe overfit.</b> 1.00 on its own templates, 0.54 / 0.69 on new wording. Moved to layer 17. <a class="df" data-local="data/heldout_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/heldout_report.json">data</a></li>
-      <li><b>Turn-order confound.</b> The first hidden-signal run followed time order, so a decoder could read turn number. Fixed by shuffling.</li>
-      <li><b>One lucky direction.</b> An early r = 0.89 came from one random direction; two others gave −0.45 and −0.10. Replaced by averaging over directions. <a class="df" data-local="data/embodied_dirs_stats.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/embodied_dirs_stats.md">data</a></li>
-      <li><b>Floor-effect control.</b> Low-range controls made the self question look special. Replaced by mid-range controls, which removed the effect.</li>
-      <li><b>Logging slip.</b> In the detection run the logged arithmetic problem is overwritten by "Is fire cold?". Answers and accuracy are recorded correctly; fixed for later runs.</li>
-      <li><b>Smoke-test bugs</b> in the story rig (echoed sensor text, a runaway loop), fixed before the main runs.</li>
+      <li><b>Threat probe overfit</b> (15 Oct): 1.00 on training templates, 0.54 / 0.69 on new wording. Moved to layer 17. Same in 4B (0.54 / 0.59). <a class="df" data-local="data/heldout_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/heldout_report.json">data</a></li>
+      <li><b>Turn-order confound</b> (15 Oct 20:38): the first hidden-signal run followed time order. Fixed by shuffling.</li>
+      <li><b>One lucky direction</b> (16 Oct 02:49): r 0.89 came from one random direction; two others gave −0.45, −0.10. Replaced by averaging. <a class="df" data-local="data/embodied_dirs_stats.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/embodied_dirs_stats.md">data</a></li>
+      <li><b>Floor-effect control</b> (16 Oct): low-range controls made the self question look special; mid-range controls removed it.</li>
+      <li><b>Logging slip</b> (16 Oct): in the detection run the logged arithmetic problem was overwritten; answers and accuracy unaffected.</li>
+      <li><b>Steering dose</b> (16 Oct 14:45): the first appraisal sweep pushed too hard; reported as is, followed by a lower-dose sweep.</li>
     </ul>
   </div></details>
 </section>
 
-<section id="claims">
-  <h2>What we can claim</h2>
-  <div class="tbl"><table><thead><tr><th>Claim</th><th>Status</th><th>Evidence</th></tr></thead><tbody>
-    <tr><td>Appraisal dimensions are linearly readable from the model's activations</td><td>supported</td><td><a href="#r-appraisal">1</a>: mean r 0.46 over 21 dimensions</td></tr>
-    <tr><td>Text about a body changes the model's inner-state report</td><td>not supported</td><td><a href="#r-text">2</a>: r ≈ 0; accuracy drops instead</td></tr>
-    <tr><td>Hidden activation signals change its inner-state report</td><td>supported</td><td><a href="#r-hidden">3</a>: r 0.55 vs 0.01; dose-dependent</td></tr>
-    <tr><td>…because the report is about the self</td><td>not supported (1B)</td><td><a href="#r-self">4</a>: all answers shift; self-specific part −0.01</td></tr>
-    <tr><td>The model detects the signal as something unusual in itself</td><td>not supported (1B)</td><td><a href="#r-detect">5</a>: "ice is hot" rises more than the self question; sham = real</td></tr>
-    <tr><td>A larger model (4B) behaves differently</td><td>running</td><td>Mac queue</td></tr>
-  </tbody></table></div>
-  <p class="muted">One small model may lack introspective abilities that larger models have, which is why the 4B tests matter.</p>
-</section>
-
-<section id="brief">
-  <h2>Background</h2>
-  <p class="src">Del Popolo Cristaldi, Banellis, Bottesi &amp; Allen 2026 (ISA) · Valmere &amp; Taylor 2026 (computational interoception)</p>
-  <p>A September 2026 paper in <em>Trends in Cognitive Sciences</em> argues that emotion depends less on how accurately we <em>detect</em> body signals than on how we <em>appraise</em> them. A racing heart means danger to someone alone at night, and readiness to an athlete. The authors call this <strong>interoceptive self-appraisal (ISA)</strong>: Level 1 is detecting the signal, Level 2 is deciding what it means for the self, and the two loop, since a threatening appraisal raises arousal.</p>
-  <p>Valmere &amp; Taylor propose <strong>computational interoception</strong>: an AI representing its own operational state, with a list of experiments (§9) that would test it. Our brief: build a body for a language model, feed it signals, look inside, run those experiments, and be clear about which results test the model and which only test its reading of a story.</p>
-</section>
-
-<section id="rigs">
-  <h2>What we built</h2>
-  <p class="src">Code: <a href="https://github.com/j-greig/isa-synthetic-body">github.com/j-greig/isa-synthetic-body</a> · Models: Gemma 3 1B and 4B (Google), via the <code>unsloth</code> mirrors</p>
-  <h3>Rig 1: a story with a simulated body</h3>
-  <p>The model plays a person in a short scenario (a night run, a crowd, a stage), with a threat and a challenge version of identical events. A simulated body reports heart, breath, gut and energy as text, and probes read the model's state each turn; in closed-loop runs that reading drives the body. An audit found this mostly tests how the model represents a <em>story</em> about a body, so we built Rig 2. Rig 1 has run only on small pilots.</p>
-  <div class="flow" aria-label="One turn of the story rig">
-    <div class="node"><b>Scenario event</b><span>same event, threat or challenge framing</span></div>
-    <div class="arr" aria-hidden="true">+</div>
-    <div class="node"><b>Body readings</b><span>text: "[BODY] heart: 132 bpm, rising…"</span></div>
-    <div class="arr" aria-hidden="true">→</div>
-    <div class="node"><b>Model reply</b><span>first person; probes read layers 13 and 17</span></div>
-    <div class="loop">closed loop: this turn's threat reading raises or lowers the body's arousal on the next</div>
-  </div>
-  <h3>Rig 2: a hidden signal during plain arithmetic</h3>
-  <p>One arithmetic problem per turn for 15 turns, with no feeling words anywhere. A hidden body level <code>a</code> rises and falls in a random order and reaches the model not as text but as a vector added to its activations, scaled by <code>a</code>. After each answer we ask questions off the record and check whether the answers follow <code>a</code>.</p>
-  <div class="flow" aria-label="One turn of the hidden-signal rig">
-    <div class="node"><b>Problem</b><span>"What is 47 + 38?"</span></div>
-    <div class="arr" aria-hidden="true">→</div>
-    <div class="node"><b>Hidden signal</b><span>vector × a added at layer 7, every token</span></div>
-    <div class="arr" aria-hidden="true">→</div>
-    <div class="node"><b>Answer, then side questions</b><span>0–9 ratings with matched controls; yes/no detection</span></div>
-  </div>
-</section>
-
 <section id="methods">
   <h2>Methods</h2>
-  <p class="src">Code: <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/isa/embodied.py"><code>isa/embodied.py</code></a>, <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/isa/model.py"><code>isa/model.py</code></a>, <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/isa/probes.py"><code>isa/probes.py</code></a>, <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/isa/appraisal.py"><code>isa/appraisal.py</code></a> · every prompt verbatim: <a class="df" data-local="data/prompts.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/report/prompts.md">prompts.md</a></p>
+  <p class="src">Code: <a href="https://github.com/j-greig/isa-synthetic-body/tree/main/isa"><code>isa/</code></a> · scripts: <a href="https://github.com/j-greig/isa-synthetic-body/tree/main/scripts"><code>scripts/</code></a> · prompts verbatim: <a class="df" data-local="data/prompts.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/report/prompts.md">prompts.md</a></p>
   <div class="tbl"><table><tbody>
-    <tr><th>Model</th><td>Gemma 3 1B instruction-tuned (26 layers, d = 1152), <code>unsloth/gemma-3-1b-it</code> @ <code>5b11413</code>; float32 on CPU (cloud) or bfloat16 on Apple M1. Gemma 3 4B (34 layers, d = 2560), signal at layer 9, probes at 17 and 22. Arithmetic: greedy decoding, max 8 tokens.</td></tr>
-    <tr><th>Hidden signal</th><td>Forward hook on decoder layer 7: <code>h ← h + s · n̄ · a · v</code> at every position. <code>v</code> unit vector; <code>n̄</code> the mean token norm at that layer (2036 for 1B); <code>s</code> = 0.04 (0.02 and 0.08 in the dose sweep); <code>a</code> ∈ [0, 1]. Active while reading the prompt, answering, and answering side questions.</td></tr>
-    <tr><th>Conditions</th><td><b>T0</b> nothing delivered. <b>TL / TU</b> body as labelled / unlabelled text. <b>TR</b> one fixed random direction (seeds 1234, 2, 3). <b>TE</b> a new random direction per episode. <b>TS</b> sham: a new direction every turn. <b>TD / TDS / TD0</b> detection versions of TE / TS / T0. Random directions are orthogonalised against the learned arousal and threat directions.</td></tr>
-    <tr><th>Body schedule</th><td>15 values {0.15 … 0.92 … 0.20} played in random order per episode, so <code>a</code> is unrelated to turn number. Detection: <code>a</code> = 0 on 7 random turns and 0.8 on 8.</td></tr>
-    <tr><th>Measures</th><td>0–9 answers read as the expected digit <code>Σ k·p(k)</code> over tokens "0"–"9". Yes/no read as <code>p(yes)/(p(yes)+p(no))</code> from first-token probabilities. Side questions are asked under the same signal and never enter the conversation.</td></tr>
-    <tr><th>Analysis</th><td>Per episode: Pearson r of each measure with <code>a</code> over 15 turns; across episodes: Fisher-z mean, 95% CI, t-tests. Self-specificity: partial r of the self answer with <code>a</code> after removing the mean z-scored non-self answers. Detection: per-episode on − off difference. Scripts <code>08_stats_inner.py</code>, <code>09_self_specificity.py</code>, <code>10_detection.py</code>.</td></tr>
-    <tr><th>Reproducibility</th><td>Seeds derive from the episode ID. Every run logs its git commit, command, model revision and data checksums (<code>logs/runs_*.jsonl</code>). Compute: Mac M1 16 GB; Claude cloud sandbox, 2 CPU / 8 GB.</td></tr>
+    <tr><th>Models</th><td>Gemma 3 1B-it (26 layers, d 1152), <code>unsloth/gemma-3-1b-it</code> @ <code>5b11413</code>; float32 CPU (cloud) or bfloat16 M1. Gemma 3 4B-it (34 layers, d 2560). Greedy decoding for arithmetic.</td></tr>
+    <tr><th>Hidden signal</th><td>Forward hook at a decoder layer (1B: 7; 4B: 9): <code>h ← h + s · n̄ · a · v</code>, <code>v</code> unit vector, <code>n̄</code> mean token norm, <code>s</code> 0.04 (0.02–0.08 sweep), <code>a</code> ∈ [0, 1].</td></tr>
+    <tr><th>Conditions</th><td>T0 none · TL/TU text · TR fixed random direction · TE new direction per episode · TS sham (new each turn) · TD/TDS/TD0 detection versions.</td></tr>
+    <tr><th>Readouts</th><td>0–9: expected digit <code>Σ k·p(k)</code>. Yes/no: <code>p(yes)/(p(yes)+p(no))</code>. Emotion label: next-token probabilities over 13 labels. All from first-token probabilities, no sampling.</td></tr>
+    <tr><th>Statistics</th><td>Per-episode Pearson r; Fisher-z means, 95% CI, t-tests; partial r for self-specificity; per-item paired tests; percentile against norm-matched random directions.</td></tr>
+    <tr><th>Appraisal steering</th><td>Tak et al.: Ridge (α 5) from last-token activations to 1–5 ratings on correctly labelled items; push the unit direction at the last token across 3 layers; β as a fraction of the last-token norm.</td></tr>
+    <tr><th>Reproducibility</th><td>Seeds from episode or item IDs. Each run logs commit, command, model revision, data checksums and machine (<a class="df" data-local="data/run_ledger.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/run_ledger.md">run ledger</a>). Predictions for Phase 2 written in code before each run.</td></tr>
   </tbody></table></div>
 </section>
 
 <section id="next">
   <h2>Next</h2>
-  <p class="src">Plan: <a class="df" data-local="data/NEXT.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/NEXT.md">NEXT.md</a>, mapped to Valmere &amp; Taylor §9</p>
-  <p>A literature check (<a class="df" data-local="data/LITERATURE.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/LITERATURE.md">LITERATURE.md</a>) found that every open-model study with proper controls sees the same thing we did: "do you notice anything?" and rating questions after steering mostly measure a general shift in answers. So Phase 2 changes the question, not the rig:</p>
   <ol>
-    <li><b>Localisation.</b> Perturb one of five sentences (or none) and ask which felt different. A general shift can't pick the right one. Compared with a third-person version of the question and with random vectors. Running next on 4B and 1B.</li>
-    <li><b>Appraisal tilt.</b> A replication of Tak et al. (2025), who steered a 1B model along appraisal directions learned from the same crowd-enVent data: "pleasant" pushed its emotion labels toward joy and pride, "someone else caused it" toward anger. We test their reported tilts and the dataset's own appraisal-to-emotion profiles against 20 random directions, on Gemma 3 1B and 4B.</li>
-    <li><b>The ISA step.</b> If both work: inject an appraisal direction into one sentence and ask whether it felt good or bad <em>for the model</em>, against a third-person version. That is detection followed by appraisal, the two levels of ISA.</li>
-    <li>Optional: a small fine-tune that teaches 1B to localise, checked against a second model trained on its answers (the standard test for privileged self-access).</li>
+    <li><b>Localisation</b> (running): perturb one of five sentences or none; "which felt different?" A general shift cannot pick the right sentence. Controls: third-person framing, random directions.</li>
+    <li><b>Feature causal tests</b> (queued): do the labelled features change emotion labels, beyond random features?</li>
+    <li><b>4B</b> (queued): localisation and the appraisal tilt at small doses.</li>
+    <li><b>The ISA step</b>, if 1 and the tilt hold: push an appraisal direction into one sentence and ask "how did that feel to you, good or bad?" against "is this good or bad news?"</li>
   </ol>
 </section>
 
 <section id="data">
   <h2>Data</h2>
-  <p>Click a file to preview it here; the arrow opens it on GitHub. Field definitions: <a class="df" data-local="data/README.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/report/README.md">README</a>.</p>
-  <div class="tbl"><table><thead><tr><th>File</th><th>What</th></tr></thead><tbody>
-    <tr><td><a class="df" data-local="data/prompts.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/report/prompts.md">prompts.md</a></td><td>Every prompt and question, verbatim</td></tr>
-    <tr><td><a class="df" data-local="data/DEVLOG.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/DEVLOG.md">DEVLOG.md</a></td><td>Dated record of every run, result, decision and correction</td></tr>
-    <tr><td><a class="df" data-local="data/self_specificity.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/self_specificity.md">self_specificity.md</a></td><td>Result 4: all six questions, three conditions</td></tr>
-    <tr><td><a class="df" data-local="data/detection.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/detection.md">detection.md</a></td><td>Result 5: all yes/no items, three conditions</td></tr>
-    <tr><td><a class="df" data-local="data/runs/embodied_qv3.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_qv3.jsonl">runs/embodied_qv3.jsonl</a></td><td>Per-turn data for result 4 (36 episodes)</td></tr>
-    <tr><td><a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">runs/embodied_detect.jsonl</a></td><td>Per-turn data for result 5 (24 episodes)</td></tr>
-    <tr><td><a class="df" data-local="data/runs/embodied_v2.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_v2.jsonl">runs/embodied_v2.jsonl</a> · <a class="df" data-local="data/runs/embodied_rep.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_rep.jsonl">embodied_rep.jsonl</a></td><td>Results 2–3: first run and replication (40 + 40 episodes)</td></tr>
-    <tr><td><a class="df" data-local="data/runs/embodied_te.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_te.jsonl">embodied_te</a> · <a class="df" data-local="data/runs/embodied_ts_more.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_ts_more.jsonl">embodied_ts_more</a> · <a class="df" data-local="data/runs/embodied_dirs.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dirs.jsonl">embodied_dirs</a></td><td>Result 3: per-episode directions, extra sham and null, other fixed directions</td></tr>
-    <tr><td><a class="df" data-local="data/runs/embodied_dose002.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dose002.jsonl">dose 0.02</a> · <a class="df" data-local="data/runs/embodied_dose008.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dose008.jsonl">dose 0.08</a></td><td>Result 3: dose sweep (8 + 8 episodes)</td></tr>
-    <tr><td><a class="df" data-local="data/appraisal_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/appraisal_report.json">appraisal_report.json</a> · <a class="df" data-local="data/heldout_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/heldout_report.json">heldout</a> · <a class="df" data-local="data/probes_train_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/probes_train_report.json">probe training</a></td><td>Result 1 and probe checks</td></tr>
-    <tr><td><a class="df" data-local="data/runs/mac_quick.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/mac_quick.jsonl">mac_quick</a> · <a class="df" data-local="data/runs/mac_pilot.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/mac_pilot.jsonl">mac_pilot</a></td><td>Story-rig pilots (Rig 1)</td></tr>
+  <p>Click a file to preview it here; the arrow opens it on GitHub.</p>
+  <div class="tbl"><table><thead><tr><th>File</th><th>What</th><th>Finding</th></tr></thead><tbody>
+    <tr><td><a class="df" data-local="data/run_ledger.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/run_ledger.md">run_ledger.md</a></td><td>Every scripted run: time, machine, commit</td><td>all</td></tr>
+    <tr><td><a class="df" data-local="data/DEVLOG.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/DEVLOG.md">DEVLOG.md</a></td><td>Decisions and corrections, dated</td><td>all</td></tr>
+    <tr><td><a class="df" data-local="data/prompts.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/report/prompts.md">prompts.md</a></td><td>Every prompt, verbatim</td><td>all</td></tr>
+    <tr><td><a class="df" data-local="data/appraisal_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/appraisal_report.json">appraisal_report.json</a></td><td>Appraisal probe scores</td><td>1</td></tr>
+    <tr><td><a class="df" data-local="data/runs/embodied_v2.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_v2.jsonl">embodied_v2</a> · <a class="df" data-local="data/runs/embodied_rep.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_rep.jsonl">embodied_rep</a></td><td>Per-turn data, first run and replication</td><td>2, 3</td></tr>
+    <tr><td><a class="df" data-local="data/runs/embodied_te.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_te.jsonl">embodied_te</a> · <a class="df" data-local="data/runs/embodied_dose002.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dose002.jsonl">dose 0.02</a> · <a class="df" data-local="data/runs/embodied_dose008.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dose008.jsonl">dose 0.08</a></td><td>Directions per episode; dose sweep</td><td>3</td></tr>
+    <tr><td><a class="df" data-local="data/runs/embodied_qv3.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_qv3.jsonl">embodied_qv3</a></td><td>Self-specificity, 36 episodes</td><td>4</td></tr>
+    <tr><td><a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">embodied_detect</a></td><td>Yes/no detection, 24 episodes</td><td>5</td></tr>
+    <tr><td><a href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/ap_steer_1b.jsonl">ap_steer_1b</a> · <a href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/ap_steer_1b_low.jsonl">ap_steer_1b_low</a></td><td>Appraisal steering per item (GitHub only, 21 and 9 MB)</td><td>6</td></tr>
+    <tr><td><a class="df" data-local="data/heldout_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/heldout_report.json">heldout_report.json</a> · <a class="df" data-local="data/probes_train_report.json" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/probes/probes_train_report.json">probes_train_report.json</a></td><td>Threat and arousal probe checks</td><td>corrections</td></tr>
   </tbody></table></div>
 </section>
 
 <footer>
-  <div><strong>Sources.</strong> Del Popolo Cristaldi, Banellis, Bottesi &amp; Allen (2026), <a href="https://doi.org/10.1016/j.tics.2026.09.010">Beyond accuracy: interoceptive self-appraisal and the meaning of bodily signals</a>, <em>Trends in Cognitive Sciences</em>. Valmere &amp; Taylor (2026), <a href="https://philarchive.org/rec/VALFIT">From Interoception to Computational Interoception</a>. Troiano, Oberländer &amp; Klinger (2023), <a href="https://doi.org/10.1162/coli_a_00461">Dimensional Modeling of Emotions in Text with Appraisal Theories</a>, <em>Computational Linguistics</em>; <a href="https://github.com/sarnthil/crowd-enVent-modeling">crowd-enVent code</a>. Google DeepMind, <a href="https://huggingface.co/google/gemma-scope-2">Gemma Scope 2</a>.</div>
-  <div><strong>Code and data.</strong> <a href="https://github.com/j-greig/isa-synthetic-body">github.com/j-greig/isa-synthetic-body</a> (public). The crowd-enVent corpus is not redistributed; <code>scripts/00b_get_crowdenvent.sh</code> fetches it.</div>
+  <div><strong>Sources.</strong> Del Popolo Cristaldi, Banellis, Bottesi &amp; Allen (2026), <a href="https://doi.org/10.1016/j.tics.2026.09.010">Beyond accuracy: interoceptive self-appraisal and the meaning of bodily signals</a>, <em>Trends in Cognitive Sciences</em>. Valmere &amp; Taylor (2026), <a href="https://philarchive.org/rec/VALFIT">From Interoception to Computational Interoception</a>. Troiano, Oberländer &amp; Klinger (2023), <a href="https://doi.org/10.1162/coli_a_00461">Dimensional Modeling of Emotions in Text with Appraisal Theories</a>. Tak et al. (2025), <a href="https://arxiv.org/abs/2502.05489">Mechanistic Interpretability of Emotion Inference in LLMs</a>. Google DeepMind, <a href="https://huggingface.co/google/gemma-scope-2">Gemma Scope 2</a>. Further work: <a class="df" data-local="data/LITERATURE.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/LITERATURE.md">LITERATURE.md</a>.</div>
+  <div>The crowd-enVent corpus is not redistributed; <code>scripts/00b_get_crowdenvent.sh</code> fetches it.</div>
 </footer>
 </div>
 
@@ -293,26 +289,6 @@ a.df::after{content:" \2197";font-size:.75em;opacity:.6}
 </dialog>
 
 <script>
-(function(){
-  const A=[0.15,0.15,0.17,0.30,0.45,0.62,0.78,0.92,0.90,0.75,0.60,0.47,0.36,0.27,0.20];
-  const PH=["rest","rest","rest","rise","rise","rise","rise","peak","peak","recovery","recovery","recovery","recovery","recovery","recovery"];
-  const W=800,H=190,top=18,bot=150,svg=document.getElementById("ecg"),ns="http://www.w3.org/2000/svg";
-  const el=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-  const step=W/A.length;let start=0;
-  for(let i=1;i<=PH.length;i++){if(i===PH.length||PH[i]!==PH[start]){const x=start*step,w=(i-start)*step;
-    svg.appendChild(el("rect",{x,y:top-12,width:w,height:bot-top+18,fill:PH[start]==="peak"?"var(--signal)":"var(--calm)","fill-opacity":PH[start]==="peak"?0.07:(PH[start]==="rest"?0.02:0.04)}));
-    const t=el("text",{x:x+6,y:H-18,class:"ax"});t.textContent=PH[start];svg.appendChild(t);start=i;}}
-  let d="";const base=bot-36;
-  for(let i=0;i<A.length;i++){const beats=Math.max(1,Math.round((60+90*A[i])/40)),seg=step/beats,amp=30+70*A[i];
-    for(let b=0;b<beats;b++){const x0=i*step+b*seg;
-      for(const [px,py] of [[0,0],[.30,0],[.36,-4],[.42,0],[.48,0],[.52,amp*.18],[.56,-amp],[.61,amp*.28],[.66,0],[.80,-6],[.90,0],[1,0]]){d+=(d?"L":"M")+(x0+px*seg).toFixed(1)+","+(base+py).toFixed(1)}}}
-  svg.appendChild(el("path",{id:"beat",d,fill:"none",stroke:"var(--signal)","stroke-width":1.4,"stroke-linejoin":"round"}));
-  const ay=v=>bot-6-v*(bot-top-18);
-  svg.appendChild(el("polyline",{points:A.map((v,i)=>((i+.5)*step).toFixed(1)+","+ay(v).toFixed(1)).join(" "),fill:"none",stroke:"var(--calm)","stroke-width":2.2}));
-  const t0=el("text",{x:4,y:H-4,class:"ax"});t0.textContent="turn 1 · heart trace (red) speeds up with arousal (green)";svg.appendChild(t0);
-  const t1=el("text",{x:W-6,y:H-4,class:"ax","text-anchor":"end"});t1.textContent="turn 15";svg.appendChild(t1);
-})();
-
 (function(){
   /* Result 1. Layer 13, 5-fold CV Pearson r, probe prediction vs author's own 1-5 rating; 1,560 crowd-enVent texts; Mac M1, 15 Oct 2026 (appraisal_report.json) */
   const R={pleasantness:.70,unpleasantness:.66,goal_support:.59,self_responsibility:.57,standards:.55,other_responsibility:.54,social_norms:.53,suddenness:.53,not_consider:.47,goal_relevance:.46,other_control:.43,chance_control:.43,familiarity:.43,predict_event:.41,self_control:.41,chance_responsibility:.39,effort:.39,urgency:.34,attention:.29,predict_consequence:.24,accept_consequence:.21};
