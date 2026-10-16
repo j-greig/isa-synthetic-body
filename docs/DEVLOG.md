@@ -384,3 +384,12 @@ TR vs TS: p = 9e-5. TR vs T0: p = 2e-7. TN vs TN0: p = 3e-10 (Welch on Fisher z)
 - **Tak et al.'s tilts do not replicate at these doses.** Per-item t-tests are hugely "significant" (p < 1e-10) in both directions depending on dose and layer, but norm-matched random directions produce effects as large (percentiles mostly 5–80%). Examples: pleasantness+ → joy+pride at centre 13 is +0.31 at beta 0.1 (100th percentile), −0.20 at 0.25, +0.22 at 0.5. other_responsibility+ → anger is negative at nearly every setting (anger collapses).
 - Lesson worth stating plainly: per-item p-values without a random-direction null would have "confirmed" almost anything here.
 - **One consistent hit (T1 profile test):** self-responsibility at centre 16 matches the crowd-enVent profile at all three doses (r +0.42, +0.59, +0.55; above all 20 random directions each time; antisymmetric r +0.27 to +0.58). Pushing "I caused this" raises the emotions people report when they caused the event (guilt, shame, pride) and lowers the others. Self-control (coping) at centres 16–19 is also high (80–95th percentile). Not pre-registered as the main test, and the layer was chosen after the fact, so it needs confirming: the low-dose sweep (centres 13, 16) runs next and includes self-responsibility.
+
+## 2026-10-16 ~14:25 UTC: low-dose appraisal steering (1B)
+
+- `runs/ap_steer_1b_low.jsonl`, `docs/results/ap_steer_1b_low.md`: centres 13 and 16, betas 0.01, 0.02 and 0.05 × the last-token norm, 195 items, 20 random directions.
+- Effects are now stable across dose, unlike the first sweep.
+- **Self-responsibility at centre 16 holds up.** Profile r +0.38, +0.38, +0.40, at the 95th percentile of the random directions each time; antisymmetric r +0.34 to +0.36. So the lead from the first sweep replicates at a 10× smaller dose on the same items.
+- Pleasantness at centre 13: profile r +0.40 to +0.49 (70th–90th percentile). Self-control at centre 16: +0.25 to +0.28 (75th–85th percentile).
+- Other-responsibility (Tak et al.'s anger result) does not replicate: −0.17 to −0.32 at centre 13, about 0 at centre 16.
+- Caveat: the random-direction spread is wide (SD 0.26–0.44), and with 20 random directions the 95th percentile means beating 19 of them. Next: 100 random directions, and new held-out items.
