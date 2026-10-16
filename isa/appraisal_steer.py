@@ -97,6 +97,33 @@ class Steerer:
         return torch.log_softmax(out.logits[0, -1].float(), -1)[self.label_ids].cpu().numpy()
 
 
+@torch.no_grad()
+def steered_batch(st, ids, cache, delta_list, chunk=64):
+    """Batched version of Steerer.steered: delta_list is a list of {layer: tensor(d)}; one row per intervention.
+    The prefix cache is repeated along the batch dimension, so each chunk is one forward pass of one token."""
+    layers = sorted({L for dl in delta_list for L in dl})
+    n = ids.shape[1]
+    out = []
+    for s in range(0, len(delta_list), chunk):
+        part = delta_list[s:s + chunk]
+        B = len(part)
+        D = {L: torch.stack([dl.get(L, torch.zeros_like(next(iter(dl.values())))) if dl else
+                             torch.zeros(st.model.config.get_text_config().hidden_size) for dl in part]).to(st.lm.device, st.lm.dtype)
+             for L in layers}
+        hs = [st.lm.layers[L].register_forward_hook(
+            lambda m, inp, o, v=D[L]: st.lm._replace(o, st.lm._hidden(o) + v[:, None, :])) for L in layers]
+        c = copy.deepcopy(cache)
+        c.batch_repeat_interleave(B)
+        try:
+            lo = st.model(ids[:, -1:].repeat(B, 1), past_key_values=c, use_cache=True,
+                          cache_position=torch.tensor([n - 1], device=st.lm.device)).logits[:, -1].float()
+        finally:
+            for h in hs:
+                h.remove()
+        out.append(torch.log_softmax(lo, -1)[:, st.label_ids].cpu().numpy())
+    return np.concatenate(out)
+
+
 def fit_directions(H, Y, alpha=5.0):
     """H: (n, n_layers, d); Y: (n, n_appraisals). Returns dirs (n_layers, n_appraisals, d) unit-norm and CV r."""
     from sklearn.linear_model import Ridge
@@ -153,11 +180,12 @@ def run_steering(st: Steerer, texts, item_ids, dirs, norms, centres, betas, appr
                         return torch.from_numpy(v / np.linalg.norm(v))
                     vecs.append((f"combo:{a1}{'+' if s1 > 0 else '-'}{a2}{'+' if s2 > 0 else '-'}", 1, {L: comb(L) for L in layers}))
                 vecs += [(f"rand:{i}", 1, {L: torch.from_numpy(R[i]) for L in layers}) for i in range(n_random)]
-                for name, sign, dv in vecs:
-                    for b in betas:
-                        lp = st.steered(ids, cache, {L: sign * b * float(norms[L]) * v for L, v in dv.items()})
-                        rows.append({"item": item, "centre": c, "vector": name, "sign": sign, "beta": b,
-                                     "lp": [round(float(x), 4) for x in lp]})
+                specs = [(name, sign, b, {L: sign * b * float(norms[L]) * v for L, v in dv.items()})
+                         for name, sign, dv in vecs for b in betas]
+                lps = steered_batch(st, ids, cache, [s[3] for s in specs])
+                for (name, sign, b, _), lp in zip(specs, lps):
+                    rows.append({"item": item, "centre": c, "vector": name, "sign": sign, "beta": b,
+                                 "lp": [round(float(x), 4) for x in lp]})
             f.write(json.dumps({"item": item, "centre": None, "vector": "clean", "sign": 0, "beta": 0.0,
                                 "lp": [round(float(x), 4) for x in base]}) + "\n")
             for r in rows:

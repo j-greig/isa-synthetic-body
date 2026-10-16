@@ -364,3 +364,10 @@ TR vs TS: p = 9e-5. TR vs T0: p = 2e-7. TN vs TN0: p = 3e-10 (Welch on Fisher z)
 - **Verdict:** a general tilt toward "yes" on unsure questions, not detection. Matches the published open-model replications (Godet 2025; Hahami et al.). Phase 1 on 1B is closed: no evidence of self-access by rating or yes/no.
 - Queue v8 moved on to the appraisal-steering replication (`ap_steer_1b`) at 12:32 UTC.
 - Mac 4B queue has been stopped since 10:30 UTC (interrupt); `130_qv3_4b` returned to pending; waiting for the user to restart the runner. Computer use can only click in terminals, not type, so it can't be restarted from here.
+
+## 2026-10-16 ~14:25 UTC: 1B appraisal steering under way; batched steering
+
+- `ap_steer_1b` (cloud): clean pass on 1,950 probe items. Clean accuracy on the 13-way emotion label is 39.6% (chance 7.7%). Tak et al. kept ≈40% of items for Llama 3.2 1B, so this is comparable. Best per-label: fear 77%, anger 69%, relief 61%; worst: trust 5%, neutral 11%, shame 14%.
+- Ridge directions fitted on the 772 correctly labelled items. Cross-validated r: pleasantness 0.65, unpleasantness 0.64, goal support 0.42, self-responsibility 0.37, other-responsibility 0.30, self-control 0.32. `artifacts/ap_steer_1b/probe_report.json`. Mean last-token norm rises from about 1,450 at layer 5 to about 11,500 at layer 19, and beta is a fraction of it.
+- Steering was 1.5 min per item (511 one-token passes, each with a cache copy). Added `steered_batch` (cache repeated along the batch dimension, per-row deltas; matches unbatched within 1e-6 on the tiny model). Stopped v8 after 19 complete items (checked: every item has all 511 rows, no partial lines) and resumed under queue v9. Now about 11 s per item.
+- Incident: a `pkill -f` pattern matched my own shell command again and killed it. Same rule as before: kill by PID, or write scripts with the Write tool.
