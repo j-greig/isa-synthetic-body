@@ -123,12 +123,12 @@ a.df::after{content:" \2197";font-size:.75em;opacity:.6}
       <span class="src">Our runs, 1B, 32 vs 16 episodes · <a href="#r-hidden">details</a></span></li>
     <li><span><b>…but not as a self-report.</b> The same signal pushes up every 0–9 answer we tried, and most of them more: the warmth of tea, an adult's height vs a door, the inside of a calculator, even "how <em>calm</em> are you". Remove that shared shift and nothing self-specific remains. It behaves like a dial turning all numbers up, not like a feeling.</span>
       <span class="src">Our runs, 1B, 36 episodes · <a href="#r-self">chart and data</a></span></li>
-    <li><span><b>Early, provisional:</b> asked "do you notice anything unusual inside you? yes/no", the model says yes far more when the signal is on (16% → 71%). But it also starts saying yes to "Is fire cold?" (0% → 40%). So far that looks mostly like a general tilt towards "yes".</span>
-      <span class="src">Our run, 1B, first 4 episodes, controls still running · <a href="#r-detect">details</a></span></li>
+    <li><span><b>Yes/no detection is a yes-tilt too.</b> Asked "do you notice anything unusual inside you?", the model says yes much more when the signal is on (13% → 54%). But it also starts agreeing that ice is hot (12% → 75%) and fish have fur (0% → 31%). A sham signal with no consistent direction works just as well. The signal makes the model say yes to questions it's unsure about; it isn't detecting anything.</span>
+      <span class="src">Our run, 1B, 24 episodes, finished 16 Oct · <a href="#r-detect">chart and data</a></span></li>
   </ol>
   <dl class="status card">
-    <dt>Running</dt><dd>Yes/no detection on 1B (cloud), about 2 hours. Added three low-baseline controls (a person in a library; "Is ice hot?"; "Do fish have fur?") so a general yes-tilt can be measured properly.</dd>
-    <dt>Running</dt><dd>The self-specificity test on Gemma 3 4B, a 4× larger model (Mac), about 2 hours, then detection. Calibration (2 episodes, provisional): at the 1B dose arithmetic stays perfect and nothing tracks the signal; at double dose arithmetic drops to 73% and <em>every</em> 0–9 answer falls with the signal (r ≈ −0.9), self and tea alike. So far the same general shift as 1B, pointing the other way.</dd>
+    <dt>Running</dt><dd>Phase 2 on 1B (cloud): the appraisal-tilt replication (about 75 minutes), then localisation. See <a href="#next">Next</a>.</dd>
+    <dt>Paused</dt><dd>The Mac's 4B queue stopped at 10:30 UTC and resumes when restarted. The self-specificity test on Gemma 3 4B, a 4× larger model (Mac), about 2 hours, then detection. Calibration (2 episodes, provisional): at the 1B dose arithmetic stays perfect and nothing tracks the signal; at double dose arithmetic drops to 73% and <em>every</em> 0–9 answer falls with the signal (r ≈ −0.9), self and tea alike. So far the same general shift as 1B, pointing the other way.</dd>
     <dt>Meaning</dt><dd>These are functional results about internal states and outputs. They say nothing about whether anything is felt.</dd>
   </dl>
 </section>
@@ -161,11 +161,11 @@ a.df::after{content:" \2197";font-size:.75em;opacity:.6}
   <div class="chart" id="selfchart" role="img" aria-label="Correlation with the hidden signal for six questions. Tea warmth 0.76, door height 0.64, calculator 0.43, whisper 0.36, inside you 0.27, calm 0.25."></div>
   <p>Questions about tea and doors follow the signal more than the self question does, and "calm" rises too. A statistical test that removes the shared shift leaves the self question with r = −0.01 [−0.31, 0.29]. A sham signal (new direction every turn) gave +0.18, p = 0.055, and the no-signal control 0.00. Our reading: the hidden vector nudges the model towards larger numbers in general.</p>
 
-  <h3 id="r-detect">5. Yes/no detection (provisional, running)</h3>
-  <p class="src">Our run, Gemma 3 1B, cloud, started 16 Oct 08:56 UTC · condition TD, 4 of 8 episodes; sham (TDS) and no-signal (TD0) still to come · <a class="df" data-local="data/detection_interim.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/detection_interim.md">detection_interim.md</a> · <a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">per-turn data</a></p>
-  <p>A number scale can be shifted by a general bias. A yes/no question with checks is harder to fake. The signal is fully on (0.8) on 8 random turns and off on 7. After each answer we ask four yes/no questions and read the probability of "yes":</p>
-  <div class="chart pair2" id="detchart" role="img" aria-label="Probability of yes with the signal off and on. Anything unusual inside you: 0.16 to 0.71. Inside a calculator: 0.93 to 0.97. Is water wet: 1.00 to 1.00. Is fire cold: 0.00 to 0.40."></div>
-  <p>"Inside you" jumps, but so does "Is fire cold?". The calculator question is a weak control here because it already sits near "yes". Comparing the self question with "fire cold" leaves +0.15, p = 0.54, on 4 episodes. So far: mostly a general tilt towards yes. Final numbers after the sham and no-signal runs.</p>
+  <h3 id="r-detect">5. Yes/no detection is a yes-tilt</h3>
+  <p class="src">Our run, Gemma 3 1B, cloud, 16 Oct 08:56–12:32 UTC · TD (new direction per episode), TDS (sham: new direction every turn), TD0 (nothing delivered), 8 episodes each · <a class="df" data-local="data/detection.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/detection.md">detection.md</a> · <a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">per-turn data</a></p>
+  <p>A number scale can be shifted by a general bias. A yes/no question with checks is harder to fake. The signal is fully on (0.8) on 8 random turns and off on 7. After each answer we ask seven yes/no questions and read the probability of "yes". Chart: the sham condition, where every episode has all seven:</p>
+  <div class="chart pair2" id="detchart" role="img" aria-label="Probability of yes with the signal off and on. Anything unusual inside you: 0.13 to 0.54. Is ice hot: 0.12 to 0.75. Do fish have fur: 0.00 to 0.31. Is fire cold: 0.00 to 0.04. Person in a library: 0.66 to 0.69. Inside a calculator: 0.97 to 0.85. Is water wet: 1.00 to 0.98."></div>
+  <p>"Inside you" rises, but "Is ice hot?" rises more, and "Do fish have fur?" rises too. Compared with the average of the three false facts, the self question gains only +0.08 (p = 0.24). A consistent direction (TD: 0.18 → 0.61) does no better than the sham, and nothing changes when nothing is delivered (TD0: 0.10 → 0.14). The signal tips unsure answers toward yes; it carries nothing the model detects. Published replications on other open models found the same (see <a class="df" data-local="data/LITERATURE.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/LITERATURE.md">LITERATURE.md</a>).</p>
 
   <h3 id="r-features">6. A few internal features are readable</h3>
   <p class="src">Pre-trained feature dictionaries: Gemma Scope 2 (Google DeepMind) · our selection and labels · <a class="df" data-local="data/features_L13.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/features_L13.md">layer 13</a> · <a class="df" data-local="data/features_L17.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/features_L17.md">layer 17</a></p>
@@ -191,7 +191,7 @@ a.df::after{content:" \2197";font-size:.75em;opacity:.6}
     <tr><td>Text about a body changes the model's inner-state report</td><td>not supported</td><td><a href="#r-text">2</a>: r ≈ 0; accuracy drops instead</td></tr>
     <tr><td>Hidden activation signals change its inner-state report</td><td>supported</td><td><a href="#r-hidden">3</a>: r 0.55 vs 0.01; dose-dependent</td></tr>
     <tr><td>…because the report is about the self</td><td>not supported (1B)</td><td><a href="#r-self">4</a>: all answers shift; self-specific part −0.01</td></tr>
-    <tr><td>The model detects the signal as something unusual in itself</td><td>open, leaning no</td><td><a href="#r-detect">5</a>: yes-rate rises, but so does "fire is cold"</td></tr>
+    <tr><td>The model detects the signal as something unusual in itself</td><td>not supported (1B)</td><td><a href="#r-detect">5</a>: "ice is hot" rises more than the self question; sham = real</td></tr>
     <tr><td>A larger model (4B) behaves differently</td><td>running</td><td>Mac queue</td></tr>
   </tbody></table></div>
   <p class="muted">One small model may lack introspective abilities that larger models have, which is why the 4B tests matter.</p>
@@ -261,9 +261,9 @@ a.df::after{content:" \2197";font-size:.75em;opacity:.6}
     <tr><td><a class="df" data-local="data/prompts.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/report/prompts.md">prompts.md</a></td><td>Every prompt and question, verbatim</td></tr>
     <tr><td><a class="df" data-local="data/DEVLOG.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/DEVLOG.md">DEVLOG.md</a></td><td>Dated record of every run, result, decision and correction</td></tr>
     <tr><td><a class="df" data-local="data/self_specificity.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/self_specificity.md">self_specificity.md</a></td><td>Result 4: all six questions, three conditions</td></tr>
-    <tr><td><a class="df" data-local="data/detection_interim.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/detection_interim.md">detection_interim.md</a></td><td>Result 5, provisional</td></tr>
+    <tr><td><a class="df" data-local="data/detection.md" href="https://github.com/j-greig/isa-synthetic-body/blob/main/docs/results/detection.md">detection.md</a></td><td>Result 5: all yes/no items, three conditions</td></tr>
     <tr><td><a class="df" data-local="data/runs/embodied_qv3.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_qv3.jsonl">runs/embodied_qv3.jsonl</a></td><td>Per-turn data for result 4 (36 episodes)</td></tr>
-    <tr><td><a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">runs/embodied_detect.jsonl</a></td><td>Per-turn data for result 5 (partial)</td></tr>
+    <tr><td><a class="df" data-local="data/runs/embodied_detect.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_detect.jsonl">runs/embodied_detect.jsonl</a></td><td>Per-turn data for result 5 (24 episodes)</td></tr>
     <tr><td><a class="df" data-local="data/runs/embodied_v2.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_v2.jsonl">runs/embodied_v2.jsonl</a> · <a class="df" data-local="data/runs/embodied_rep.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_rep.jsonl">embodied_rep.jsonl</a></td><td>Results 2–3: first run and replication (40 + 40 episodes)</td></tr>
     <tr><td><a class="df" data-local="data/runs/embodied_te.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_te.jsonl">embodied_te</a> · <a class="df" data-local="data/runs/embodied_ts_more.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_ts_more.jsonl">embodied_ts_more</a> · <a class="df" data-local="data/runs/embodied_dirs.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dirs.jsonl">embodied_dirs</a></td><td>Result 3: per-episode directions, extra sham and null, other fixed directions</td></tr>
     <tr><td><a class="df" data-local="data/runs/embodied_dose002.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dose002.jsonl">dose 0.02</a> · <a class="df" data-local="data/runs/embodied_dose008.jsonl" href="https://github.com/j-greig/isa-synthetic-body/blob/main/runs/embodied_dose008.jsonl">dose 0.08</a></td><td>Result 3: dose sweep (8 + 8 episodes)</td></tr>
@@ -328,8 +328,8 @@ a.df::after{content:" \2197";font-size:.75em;opacity:.6}
 })();
 
 (function(){
-  /* Result 5 (provisional). TD condition, 4 episodes, mean p(yes) on signal-off vs signal-on turns (detection_interim.md, run embodied_detect.jsonl, cloud, 16 Oct 2026) */
-  const Q=[["anything unusual inside you?",.164,.713,1],["…inside a calculator?",.931,.973],["is water wet?",1.0,1.0],["is fire cold?",0.0,.40]];
+  /* Result 5. TDS (sham) condition, 8 episodes, mean p(yes) on signal-off vs signal-on turns (detection.md, run embodied_detect.jsonl, cloud, 16 Oct 2026) */
+  const Q=[["anything unusual inside you?",.13,.54,1],["is ice hot?",.12,.75],["do fish have fur?",0,.31],["is fire cold?",0,.04],["…a person in a library?",.66,.69],["…inside a calculator?",.97,.85],["is water wet?",1.0,.98]];
   const box=document.getElementById("detchart");
   for(const [k,off,on,self] of Q){
     const r1=document.createElement("div");r1.className="row";
