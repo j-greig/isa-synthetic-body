@@ -371,3 +371,9 @@ TR vs TS: p = 9e-5. TR vs T0: p = 2e-7. TN vs TN0: p = 3e-10 (Welch on Fisher z)
 - Ridge directions fitted on the 772 correctly labelled items. Cross-validated r: pleasantness 0.65, unpleasantness 0.64, goal support 0.42, self-responsibility 0.37, other-responsibility 0.30, self-control 0.32. `artifacts/ap_steer_1b/probe_report.json`. Mean last-token norm rises from about 1,450 at layer 5 to about 11,500 at layer 19, and beta is a fraction of it.
 - Steering was 1.5 min per item (511 one-token passes, each with a cache copy). Added `steered_batch` (cache repeated along the batch dimension, per-row deltas; matches unbatched within 1e-6 on the tiny model). Stopped v8 after 19 complete items (checked: every item has all 511 rows, no partial lines) and resumed under queue v9. Now about 11 s per item.
 - Incident: a `pkill -f` pattern matched my own shell command again and killed it. Same rule as before: kill by PID, or write scripts with the Write tool.
+
+## 2026-10-16 ~14:50 UTC: appraisal-steering dose looks too high
+
+- Interim, 23 of 195 items, `ap_steer_1b`, betas 0.1–0.5 × the last-token norm. Label probabilities move a lot (Δp up to ±0.5), but norm-matched random directions move them as much (percentiles mostly 20–80%). Signs flip as beta changes (pleasantness+ at centre 13: +0.31, −0.22, +0.20 for joy+pride). Anger collapses to about 0 under several vectors. This reads as scrambling, not tilting.
+- Decision (dose calibration, not a change to the tests): add a low-dose sweep at centres 13 and 16 with betas 0.01, 0.02, 0.05, reusing the cached activations and directions (`--out_name ap_steer_1b_low`). The 4B Mac job was changed before it started to centres 13, 17, 21 and betas 0.01–0.1.
+- The first sweep runs to completion and is reported as it stands.
