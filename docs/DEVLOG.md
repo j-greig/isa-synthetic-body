@@ -393,3 +393,13 @@ TR vs TS: p = 9e-5. TR vs T0: p = 2e-7. TN vs TN0: p = 3e-10 (Welch on Fisher z)
 - Pleasantness at centre 13: profile r +0.40 to +0.49 (70th–90th percentile). Self-control at centre 16: +0.25 to +0.28 (75th–85th percentile).
 - Other-responsibility (Tak et al.'s anger result) does not replicate: −0.17 to −0.32 at centre 13, about 0 at centre 16.
 - Caveat: the random-direction spread is wide (SD 0.26–0.44), and with 20 random directions the 95th percentile means beating 19 of them. Next: 100 random directions, and new held-out items.
+
+## 2026-10-16 ~15:45 UTC: causal tests for the Gemma Scope features (built)
+
+- Provenance made explicit: Google DeepMind trained and released the Gemma Scope 2 SAEs. We ran them on our 375 passages (Mac, 15 Oct), chose the features shown, and wrote the labels from top-activating contexts only. No causal test had been done.
+- Built `isa/sae_causal.py`, `scripts/16_sae_causal.py`, `scripts/17_sae_causal_stats.py`. Predictions for 7 features (5 targets, 2 controls) are fixed in `PREDICTIONS` before any run. The readout is the same emotion-labelling setup as the appraisal steering (Tak prompt, held-out crowd-enVent items, 8 per emotion).
+  - **Push:** add the feature's decoder direction at the last token, 0.02 and 0.05 × the norm.
+  - **Ablate:** subtract the feature's reconstruction at every position.
+  - **Null:** 30 random features active on these texts, treated identically.
+- Dry run with a tiny model and a fake SAE passed. Ablating an inactive feature leaves the output unchanged (diff 0.0).
+- Queued in cloud queue v10 after the 1B localisation run.
